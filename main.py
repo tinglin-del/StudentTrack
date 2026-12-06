@@ -2,6 +2,7 @@
 from drafter import *
 from dataclasses import dataclass
 from datetime import date, timedelta
+set_website_style("sakura")
 
 set_website_title("StudentTrack")
 set_site_information(
@@ -45,15 +46,16 @@ def is_overdue(assignment: Assignment) -> bool:
 
 
 def navigation() -> list:
-    """Create the navigation buttons used throughout the site."""
+    """Create navigation buttons for every page."""
     return [
-        Button("Home", "index"),
+        HorizontalRule(),
+        Button("← Back to Dashboard", "index"),
         Button("All Assignments", "all_assignments"),
         Button("Add Assignment", "add_assignment"),
-        Button("Classes", "classes"),
+        Button("My Classes", "classes"),
         Button("Completed Work", "completed_work"),
         Button("Statistics", "statistics"),
-        Button("Profile", "profile"),
+        Button("My Profile", "profile"),
         HorizontalRule()
     ]
 
@@ -75,21 +77,39 @@ def index(state: State) -> Page:
 
     total = len(state.assignments)
 
+    if total > 0:
+        progress = completed_count / total * 100
+    else:
+        progress = 0
+
     return Page(state, [
         Header("StudentTrack"),
-        "Welcome, " + state.student_name + "!",
-        Header("Your Dashboard", 2),
-        "Total assignments: " + str(total),
-        "Completed assignments: " + str(completed_count),
-        "Upcoming assignments: " + str(upcoming_count),
-        "Overdue assignments: " + str(overdue_count),
+        Header("Your Student Productivity Dashboard", 2),
+        "Welcome back, " + state.student_name + "!",
+        HorizontalRule(),
+
+        Header("Your Academic Overview", 2),
+        "Total Assignments: " + str(total),
+        "Completed: " + str(completed_count),
+        "Upcoming: " + str(upcoming_count),
+        "Overdue: " + str(overdue_count),
+
+        HorizontalRule(),
+        Header("Your Progress", 2),
+        str(round(progress, 1)) + "% of your assignments completed",
+
         HorizontalRule(),
         Header("Quick Actions", 2),
+        Button("+ Add New Assignment", "add_assignment"),
         Button("View All Assignments", "all_assignments"),
-        Button("Add an Assignment", "add_assignment"),
-        Button("View Statistics", "statistics"),
+
         HorizontalRule(),
-        "Use the navigation buttons below to explore StudentTrack.",
+        Header("Explore StudentTrack", 2),
+        Button("My Classes", "classes"),
+        Button("Completed Work", "completed_work"),
+        Button("View Statistics", "statistics"),
+        Button("Edit My Profile", "profile"),
+
         *navigation()
     ])
 
